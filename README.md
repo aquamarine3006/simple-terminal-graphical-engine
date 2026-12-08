@@ -1,46 +1,36 @@
-# Primitive CLI Pixel Engine (Incomplete Snake Project)
+# simple-terminal-graphical-engine
 
-This project is an experimental terminal-based "graphical engine" written in C. It was originally intended to be a Snake game but remains in an incomplete, prototype state. It demonstrates an unusual multi-process architecture where one process acts as a renderer and another handles the logic.
+A basic terminal-based graphical engine, implementing inter-process communication to update a display board.
 
-##  Architecture
+## Status
 
-The project uses a **dual-process system** communicating via a shared text file (`communication.txt`), effectively using it as a "Video RAM".
+Functional.
 
-- **Renderer (`main.c`)**: Reads from `communication.txt` and renders a 32x32 grid to the terminal using high-density characters (`██`).
-- **Logic Engine (`startGame.c`)**: Updates the `communication.txt` file with new pixel data. In its current state, it simply fills the screen with pixels and then clears them.
+## Requirements
 
-##  What Works
-- **Multi-process IPC**: Uses a text file to synchronize state between two independent processes.
-- **Terminal Rendering**: Custom rendering using ANSI escape codes to clear the screen and UTF-8 characters for the grid.
-- **Grid Abstraction**: A `board` struct with function pointers for modular operations (Read, Write, Fill, Print).
-- **Refresh Rate**: Uses `usleep` to control the frame rate (defined as `REFRESHRATE`).
-- **Signal Handling**: Attempts to clean up child processes on `SIGINT` (Ctrl+C).
+- GCC
+- POSIX-compliant environment (Linux/Unix recommended)
 
-##  What Is Missing / Broken
-- **No Game Logic**: Despite being called "snake", there is no snake movement, collision detection, or food mechanics.
-- **No User Input**: The logic engine is entirely automated; there is no way to control the output via keyboard.
-- **Performance**: Reading/writing a text file for every "frame" is highly inefficient for a real-time game.
+## Build
 
-##  How to Run (Development Note)
-
-To compile and run this project, you need to compile both components:
-
-```bash
-# Compile the logic engine
-gcc startGame.c snake_header.c -o startGame
-
-# Compile the main renderer
-gcc main.c snake_header.c -o main
-
-# Run the project
-./main
+```sh
+gcc -o main main.c snake_header.c
+gcc -o startGame startGame.c snake_header.c
 ```
 
-*Note: Ensure `communication.txt` exists in the same directory or the program will likely crash on its first read.*
+## Run
 
-##  Project Structure
-- `snake_header.h`: Board definitions and constants (width, height, refresh rate).
-- `snake_header.c`: Implementation of the rendering and I/O logic.
-- `main.c`: The entry point and terminal renderer.
-- `startGame.c`: The automated pixel update logic.
-- `communication.txt`: The "shared memory" file.
+1. Start the main graphical loop:
+   ```sh
+   ./main
+   ```
+
+2. The main program launches `startGame` as a background process, which updates the display board state.
+
+## Layout
+
+- `main.c`: entry point for the display loop
+- `startGame.c`: entry point for the process modifying board data
+- `snake_header.h`: board structure and function definitions
+- `snake_header.c`: board implementation (communication and rendering)
+- `communication.txt`: IPC file for board data
